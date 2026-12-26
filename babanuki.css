@@ -1,0 +1,176 @@
+:root {
+  --red: #d3263a;
+  --red-dark: #a3152a;
+  --gold: #f4b92f;
+  --ink: #1f2747;
+  --sub: #5b6280;
+  --line: #d9dcea;
+  --bg: #eef0f8;
+  --felt: #17614a;
+  --felt-dark: #0f4836;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* トランプの裏面と同じ柄 */
+.head, .back {
+  background-color: var(--red-dark);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .2) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .2) 0 2px, transparent 2px 9px);
+}
+.head { padding: calc(12px + env(safe-area-inset-top)) 16px 12px; text-align: center; }
+.head h1 { display: inline-block; margin: 0; padding: 4px 20px; border-radius: 6px; background: #fff; color: var(--red-dark); font-size: 1.1rem; }
+
+main { max-width: 480px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+.view { display: grid; gap: 14px; }
+.view > * { min-width: 0; }
+
+.card { padding: 18px; border-radius: 14px; background: #fff; }
+.card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.card h2 span { color: var(--sub); font-size: .85rem; font-weight: 400; }
+.center { text-align: center; }
+label { display: block; margin: 12px 0 4px; font-size: .9rem; font-weight: 700; }
+label:first-child { margin-top: 0; }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* iOSの自動ズーム防止 */
+}
+input:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.code-input { font-size: 1.7rem; font-weight: 700; letter-spacing: .25em; text-align: center; }
+
+.btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--red); color: #fff; box-shadow: 0 5px 0 var(--red-dark); transition: transform .1s, box-shadow .1s; }
+.btn.primary:active { transform: translateY(5px); box-shadow: none; }
+.btn.primary:disabled { background: #a9aec3; box-shadow: none; opacity: 1; transform: none; }
+.btn.outline { border: 2px solid var(--ink); background: #fff; }
+.btn.text { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.btn.big { min-height: 64px; font-size: 1.15rem; }
+.btn.small { width: auto; min-height: 44px; padding: 6px 18px; background: var(--bg); }
+form .btn.primary { margin-top: 18px; }
+.pair-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+.net { position: sticky; top: 0; z-index: 5; margin: 0; padding: 8px 16px; background: var(--gold); text-align: center; font-weight: 700; }
+.caption { margin: 0; color: var(--sub); }
+.big-code { margin: 0 0 12px; font-size: clamp(2.4rem, 14vw, 3.6rem); font-weight: 700; line-height: 1.2; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.qr { display: block; width: min(220px, 100%); margin: 0 auto; image-rendering: pixelated; }
+.qr + .caption { margin-bottom: 14px; font-size: .9rem; }
+.message { margin: 0; text-wrap: balance; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.game-msg { display: grid; place-items: center; min-height: 3.2em; }
+
+.list { max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.list span { min-width: 0; overflow-wrap: anywhere; }
+.list span + span { flex-shrink: 0; }
+.list .me { font-weight: 700; }
+.list .off, .list .empty { color: var(--sub); }
+#ranks { margin-bottom: 14px; max-height: none; }
+#ranks .lose { color: var(--red-dark); font-weight: 700; }
+
+/* 席 */
+.seats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.seats li { display: flex; gap: 8px; max-width: 100%; padding: 4px 12px; border: 2px solid transparent; border-radius: 10px; background: #fff; font-size: .85rem; }
+.seats span { min-width: 0; overflow-wrap: anywhere; }
+.seats b { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.seats .me { text-decoration: underline; text-underline-offset: 3px; }
+.seats .now { border-color: var(--ink); background: var(--gold); }
+.seats .target { border-color: var(--felt); }
+.seats .done { background: transparent; color: var(--sub); }
+
+/* 場と手札 */
+.table { padding: 14px 14px 20px; border-radius: 14px; background: var(--felt); box-shadow: inset 0 0 0 4px var(--felt-dark); color: #fff; }
+.table-title { margin: 0 0 10px; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.table .btn { margin-top: 16px; }
+.hand-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.hand-head h2 { margin: 0; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 5px; }
+.tr {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc((100% - 30px) / 7);
+  max-width: 54px;
+  aspect-ratio: 5 / 7.4;
+  padding: 0;
+  border: 1px solid #b9bed2;
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--ink);
+  font: 700 1.15rem/1.1 Georgia, "Times New Roman", serif;
+  transition: transform .15s;
+}
+.tr small { font-size: 1.15rem; }
+.tr.red { color: var(--red); }
+.tr.joker { background: var(--ink); color: var(--gold); font: 700 .8rem/1.3 "Hiragino Maru Gothic ProN", "BIZ UDPGothic", Meiryo, sans-serif; }
+.tr.joker small { font-size: .5rem; letter-spacing: .02em; }
+.tr.back { border: 3px solid #fff; background-color: var(--red-dark); }
+button.tr { cursor: pointer; touch-action: manipulation; }
+button.tr:disabled { cursor: default; }
+.tr.aim { transform: translateY(-9px); box-shadow: 0 0 0 3px var(--gold), 0 9px 10px -4px rgba(0, 0, 0, .45); }
+
+/* 引いたカードの表示 */
+.reveal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 8;
+  width: min(300px, 86vw);
+  padding: 22px 16px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--gold), 0 20px 50px rgba(15, 20, 45, .5);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: appear .2s ease-out;
+}
+.reveal p { margin: 14px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.reveal-cards { display: flex; justify-content: center; gap: 10px; }
+.reveal .tr { width: 84px; max-width: none; border-radius: 9px; font-size: 1.9rem; animation: flip .55s ease-out; }
+.reveal .tr small { font-size: 1.9rem; }
+.reveal .tr.joker { font-size: 1.3rem; }
+.reveal .tr.joker small { font-size: .8rem; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes flip { from { transform: perspective(500px) rotateY(180deg); } }
+
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .confetti { display: none; }
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a3152a">
+<title>みんなでババ抜き</title>
+<link rel="stylesheet" href="babanuki.css">
+</head>
+<body>
+<header class="head"><h1>みんなでババ抜き</h1></header>
+<p id="net" class="net" role="status" hidden></p>
+
+<main>
+  <!-- 最初の画面 -->
+  <section id="view-home" class="view" hidden>
+    <form id="join-form" class="card">
+      <label for="name">あなたの名前（空欄なら自動で付きます）</label>
+      <input id="name" autocomplete="nickname" maxlength="12" placeholder="例：たろう">
+      <label for="join-code">接続コード（6桁）</label>
+      <input id="join-code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+      <button class="btn primary">参加する</button>
+    </form>
+    <button id="create" class="btn outline" type="button">部屋を作る（親）</button>
+  </section>
+
+  <!-- 待合室 -->
+  <section id="view-room" class="view" hidden>
+    <div class="card center" data-host>
+      <p class="caption">接続コード</p>
+      <p id="host-code" class="big-code"></p>
+      <canvas id="qr" class="qr" role="img" aria-label="参加用ページのQRコード" hidden></canvas>
+      <p id="qr-note" class="caption" hidden>カメラで読み取ると参加できます</p>
+      <button id="copy" class="btn outline" type="button">参加用リンクをコピー</button>
+      <button id="share" class="btn text" type="button" hidden>LINEなどで送る</button>
+    </div>
+    <div class="card">
+      <h2>参加者 <span id="room-count"></span></h2>
+      <ul id="room-players" class="list"></ul>
+      <div class="pair-btns" data-host>
+        <button id="cpu-add" class="btn outline" type="button">CPUを追加</button>
+        <button id="cpu-del" class="btn outline" type="button">CPUを減らす</button>
+      </div>
+    </div>
+    <p id="room-msg" class="message" role="status"></p>
+    <button id="start" class="btn primary big" type="button" data-host>カードを配って始める</button>
+    <button class="btn text js-exit" type="button"></button>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="view-game" class="view" hidden>
+    <p id="game-msg" class="message game-msg" role="status"></p>
+    <ol id="seats" class="seats" aria-label="席順"></ol>
+
+    <div id="table" class="table">
+      <p id="table-title" class="table-title"></p>
+      <div id="target" class="cards"></div>
+      <button id="draw" class="btn primary" type="button">このカードを引く</button>
+    </div>
+
+    <div id="result" class="card" hidden>
+      <h2>結果</h2>
+      <ol id="ranks" class="list"></ol>
+      <div data-host>
+        <button id="again" class="btn primary" type="button">もう一度遊ぶ</button>
+        <button id="to-room" class="btn text" type="button">待合室に戻る</button>
+      </div>
+    </div>
+
+    <div id="hand-box" class="card">
+      <div class="hand-head">
+        <h2>あなたの手札 <span id="hand-count"></span></h2>
+        <button id="shuffle" class="btn small" type="button">混ぜる</button>
+      </div>
+      <div id="hand" class="cards"></div>
+    </div>
+
+    <button id="force" class="btn outline" type="button" hidden></button>
+    <div class="card">
+      <h2>これまでの流れ <span id="pile"></span></h2>
+      <ul id="log" class="list"></ul>
+    </div>
+    <button class="btn text js-exit" type="button"></button>
+  </section>
+</main>
+
+<div id="reveal" class="reveal" role="status" hidden>
+  <div id="reveal-cards" class="reveal-cards"></div>
+  <p id="reveal-text"></p>
+</div>
+<div id="confetti" class="confetti" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="babanuki.js"></script>
+</body>
+</html>
