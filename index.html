@@ -21,6 +21,7 @@
       <input id="join-code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
       <button class="btn primary">参加する</button>
     </form>
+    <label class="option-check"><input id="shuffle-option" type="checkbox"> ゲーム中に「シャッフル！」を使えるようにする</label>
     <button id="create" class="btn outline" type="button">部屋を作る（親）</button>
   </section>
 
@@ -67,6 +68,7 @@
       </div>
     </div>
 
+    <button id="special-shuffle" class="btn big special-shuffle-btn" type="button" hidden>🎲 シャッフル！</button>
     <div id="hand-box" class="card">
       <div class="hand-head">
         <h2>あなたの手札 <span id="hand-count"></span></h2>
@@ -87,6 +89,13 @@
 <div id="reveal" class="reveal" role="status" hidden>
   <div id="reveal-cards" class="reveal-cards"></div>
   <p id="reveal-text"></p>
+</div>
+<div id="shuffle-cutin" class="shuffle-cutin" role="status" aria-live="assertive" hidden>
+  <div class="shuffle-cutin-inner">
+    <p class="shuffle-cut-in-label">SPECIAL ACTION</p>
+    <p class="shuffle-cut-in-title">シャッフル！</p>
+    <p id="shuffle-result" class="shuffle-cut-in-result"></p>
+  </div>
 </div>
 <div id="confetti" class="confetti" aria-hidden="true"></div>
 

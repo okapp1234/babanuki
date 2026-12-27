@@ -237,7 +237,8 @@
     if (seats.length < 2) { publish(); return; }
     const g = {
       round: Date.now(), turn: 1, seats, names: {}, hands: {}, ranks: [],
-      current: 0, aim: null, last: null, log: [], pile: 0, over: false
+      current: 0, aim: null, last: null, log: [], pile: 0, over: false,
+      shuffleUsed: [], shuffleEvent: 0, shuffleResult: ''
     };
     seats.forEach((id) => { g.names[id] = host.players[id].name; g.hands[id] = []; });
     shuffle(Array.from({ length: 53 }, (_, i) => i)).forEach((card, i) => g.hands[seats[i % seats.length]].push(card));
@@ -293,6 +294,31 @@
     const g = host.game;
     if (!playing() || msg.round !== g.round || !g.seats.includes(id)) { publish(); return; }
     const target = g.seats[nextSeat(g, g.current)];
+    if (msg.t === 'special-shuffle') {
+      if (!host.shuffleOption || g.over || g.ranks.includes(id) || (g.shuffleUsed || []).includes(id)) return;
+      const active = g.seats.filter((p) => g.hands[p].length > 0 && !g.ranks.includes(p));
+      if (active.length < 2) return;
+      const roll = randomInt(6);
+      const right = roll < 3;
+      const steps = (roll % 3) + 1;
+      const direction = right ? 1 : -1;
+      const label = `${right ? '右' : '左'}に${steps}`;
+      const oldHands = new Map(active.map((p) => [p, g.hands[p]]));
+      const offset = ((direction * steps) % active.length + active.length) % active.length;
+      active.forEach((p, i) => {
+        const destination = active[(i + offset) % active.length];
+        g.hands[destination] = oldHands.get(p);
+      });
+      g.shuffleUsed = g.shuffleUsed || [];
+      g.shuffleUsed.push(id);
+      g.shuffleEvent = (g.shuffleEvent || 0) + 1;
+      g.shuffleResult = label;
+      g.aim = null;
+      g.turn++;
+      addLog(g, `スペシャルシャッフル発動！ サイコロ：${label}`);
+      publish();
+      return;
+    }
     if (msg.t === 'mix') {
       if (id === target && g.aim !== null) return;
       shuffle(g.hands[id]);
@@ -359,7 +385,10 @@
         now: !g.over && i === g.current, target: p === target, on: isOn(p),
         cpu: !!(host.players[p] && host.players[p].cpu)
       })),
-      hand: g.hands[id] || null, aim: g.aim, last, log: g.log, pile: g.pile
+      hand: g.hands[id] || null, aim: g.aim, last, log: g.log, pile: g.pile,
+      shuffleEnabled: !!host.shuffleOption,
+      shuffleAvailable: !!host.shuffleOption && !g.over && !g.ranks.includes(id) && !(g.shuffleUsed || []).includes(id),
+      shuffleEvent: g.shuffleEvent || 0, shuffleResult: g.shuffleResult || '' 
     };
   }
 
@@ -531,6 +560,9 @@
     sent = false;
     clearTimeout(revealTimer);
     $('reveal').hidden = true;
+    $('shuffle-cutin').hidden = true;
+    $('shuffle-cutin').classList.remove('active');
+    clearTimeout(shuffleCutinTimer);
     $('target').dataset.key = '';
     $('hand').dataset.key = '';
   }
@@ -562,11 +594,28 @@
     const last = next.last;
     const key = next.round ? `${next.round}:${last ? last.turn : 0}` : '';
     if (before && key && key !== shownTurn && last && last.role) reveal(last);
+    if (before && next.shuffleEvent && next.shuffleEvent !== before.shuffleEvent) showShuffleCutin(next.shuffleResult);
     shownTurn = key;
     const me = next.players.find((p) => p.me);
     const was = before && before.round === next.round && before.players.find((p) => p.me);
     render();
     if (me && was && me.rank && !was.rank && me.rank < next.players.length) celebrate();
+  }
+
+  let shuffleCutinTimer = null;
+  function showShuffleCutin(result) {
+    $('shuffle-result').textContent = result ? `サイコロの目：${result}` : '';
+    const node = $('shuffle-cutin');
+    node.hidden = false;
+    node.classList.remove('active');
+    void node.offsetWidth;
+    node.classList.add('active');
+    clearTimeout(shuffleCutinTimer);
+    shuffleCutinTimer = setTimeout(() => {
+      node.hidden = true;
+      node.classList.remove('active');
+    }, 2600);
+    if (navigator.vibrate) navigator.vibrate([70, 40, 120]);
   }
 
   function reveal(last) {
@@ -659,6 +708,8 @@
       $('draw').disabled = !online || sent || s.aim === null;
     }
 
+    $('special-shuffle').hidden = !s.shuffleEnabled || end || !me || !!me.rank || !s.shuffleAvailable;
+    $('special-shuffle').disabled = !online;
     $('hand-box').hidden = !s.hand || !s.hand.length;
     if (s.hand) {
       $('hand-count').textContent = `${s.hand.length}枚`;
@@ -761,7 +812,7 @@
   });
   $('create').addEventListener('click', () => {
     if (host) return;
-    host = { code: newCode(), players: {}, game: null };
+    host = { code: newCode(), players: {}, game: null, shuffleOption: $('shuffle-option').checked };
     host.players[HOST_ID] = { name: uniqueName(readName(), HOST_ID) };
     showHost(true);
   });
@@ -793,6 +844,7 @@
   });
   $('draw').addEventListener('click', draw);
   $('shuffle').addEventListener('click', () => request({ t: 'mix' }));
+  $('special-shuffle').addEventListener('click', () => request({ t: 'special-shuffle' }));
   $('copy').addEventListener('click', copyLink);
   $('share').hidden = !navigator.share;
   $('share').addEventListener('click', share);

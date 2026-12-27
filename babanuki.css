@@ -174,3 +174,23 @@ button.tr:disabled { cursor: default; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .confetti { display: none; }
 }
+
+
+/* 部屋作成オプション */
+.option-check { display:flex; align-items:center; justify-content:center; gap:9px; margin:14px 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fff; font-weight:700; }
+.option-check input { width:20px; height:20px; accent-color:var(--red-dark); }
+/* スペシャルシャッフル */
+.special-shuffle-btn { margin:12px 0; border:0; background:linear-gradient(110deg,#20264b,#7130a6,#b51d49); color:#fff; box-shadow:0 5px 0 #37184f,0 10px 24px rgba(63,25,91,.28); font-weight:900; letter-spacing:.08em; }
+.special-shuffle-btn:disabled { opacity:.45; box-shadow:none; }
+.shuffle-cutin { position:fixed; inset:0; z-index:30; display:grid; place-items:center; overflow:hidden; background:rgba(5,8,27,.92); color:#fff; pointer-events:none; }
+.shuffle-cutin[hidden] { display:none; }
+.shuffle-cutin::before,.shuffle-cutin::after { content:""; position:absolute; width:180vw; height:18vh; background:linear-gradient(90deg,transparent,#f6d34a,#ff3974,transparent); opacity:0; transform:rotate(-18deg) translateX(-120%); }
+.shuffle-cutin.active::before { animation:shuffle-slash .65s ease-out both; }
+.shuffle-cutin.active::after { animation:shuffle-slash .65s .12s ease-out both; }
+.shuffle-cutin-inner { position:relative; z-index:1; width:100%; padding:30px 16px; text-align:center; opacity:0; }
+.shuffle-cutin.active .shuffle-cutin-inner { animation:shuffle-pop .55s .18s cubic-bezier(.2,.8,.2,1) forwards; }
+.shuffle-cut-in-label { margin:0 0 12px; color:#f6d34a; font-size:.8rem; font-weight:900; letter-spacing:.32em; }
+.shuffle-cut-in-title { margin:0; color:#fff; font-size:clamp(3rem,15vw,6rem); font-weight:1000; font-style:italic; letter-spacing:.05em; line-height:1.1; text-shadow:4px 5px 0 #a31552,0 0 28px rgba(255,220,75,.8); -webkit-text-stroke:1px #ffe99a; }
+.shuffle-cut-in-result { margin:22px 0 0; color:#ffe68b; font-size:clamp(1.25rem,5vw,2rem); font-weight:900; }
+@keyframes shuffle-slash { 0% { opacity:0; transform:rotate(-18deg) translateX(-120%); } 35% { opacity:.95; } 100% { opacity:0; transform:rotate(-18deg) translateX(120%); } }
+@keyframes shuffle-pop { 0% { opacity:0; transform:scale(.55) rotate(-8deg); } 65% { opacity:1; transform:scale(1.12) rotate(2deg); } 100% { opacity:1; transform:scale(1); } }
