@@ -749,7 +749,7 @@
     const i = state.aim;
     const card = $('target').children[i];
 
-    // 選んだカードを手札から中央へ飛ばしてから、結果をサーバーへ反映する
+    // 選んだカードを大きく中央へ飛ばし、回転させてから結果を反映する
     if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       renderGame();
       request({ t: 'draw', i });
@@ -763,27 +763,38 @@
     flight.disabled = true;
     flight.setAttribute('aria-hidden', 'true');
     Object.assign(flight.style, {
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`
+      position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`,
+      width: `${rect.width}px`, height: `${rect.height}px`, zIndex: '10001',
+      margin: '0', pointerEvents: 'none', transformOrigin: 'center center'
     });
-    document.body.appendChild(flight);
+
+    const flash = document.createElement('div');
+    flash.className = 'draw-flash';
+    flash.setAttribute('aria-hidden', 'true');
+    document.body.append(flash, flight);
     card.style.visibility = 'hidden';
     renderGame();
 
     const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
     const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
-    flight.style.setProperty('--flight-x', `${dx}px`);
-    flight.style.setProperty('--flight-y', `${dy}px`);
-    // transitionを確実に開始させる
-    void flight.offsetWidth;
-    flight.classList.add('go');
-
-    setTimeout(() => {
+    const finish = () => {
       flight.remove();
+      flash.remove();
       request({ t: 'draw', i });
-    }, 560);
+    };
+
+    if (typeof flight.animate === 'function') {
+      const animation = flight.animate([
+        { transform: 'translate3d(0,0,0) scale(1) rotateY(0deg)', filter: 'brightness(1)', boxShadow: '0 2px 5px #0003' },
+        { transform: `translate3d(${dx * 0.55}px,${dy * 0.55 - 24}px,0) scale(1.55) rotateY(360deg)`, filter: 'brightness(1.35)', boxShadow: '0 0 28px 8px #f5c84b' },
+        { transform: `translate3d(${dx}px,${dy}px,0) scale(1.9) rotateY(720deg)`, filter: 'brightness(1.2)', boxShadow: '0 0 38px 12px #f5c84b' }
+      ], { duration: 820, easing: 'cubic-bezier(.18,.78,.22,1)', fill: 'forwards' });
+      animation.onfinish = finish;
+      animation.oncancel = finish;
+    } else {
+      setTimeout(finish, 820);
+    }
+    if (navigator.vibrate) navigator.vibrate([35, 25, 55]);
   }
 
   function celebrate() {

@@ -208,3 +208,24 @@ button.tr:disabled { cursor: default; }
 .shuffle-cut-in-result { margin:22px 0 0; color:#ffe68b; font-size:clamp(1.25rem,5vw,2rem); font-weight:900; }
 @keyframes shuffle-slash { 0% { opacity:0; transform:rotate(-18deg) translateX(-120%); } 35% { opacity:.95; } 100% { opacity:0; transform:rotate(-18deg) translateX(120%); } }
 @keyframes shuffle-pop { 0% { opacity:0; transform:scale(.55) rotate(-8deg); } 65% { opacity:1; transform:scale(1.12) rotate(2deg); } 100% { opacity:1; transform:scale(1); } }
+
+
+/* 引いたカードを目立たせるフライト演出 */
+.draw-flight {
+  border-color: #f2c94c !important;
+  backface-visibility: visible;
+  will-change: transform, filter;
+}
+.draw-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(255,218,105,.42), rgba(255,218,105,0) 68%);
+  animation: draw-flash-pulse .82s ease-out both;
+}
+@keyframes draw-flash-pulse {
+  0% { opacity: 0; }
+  24% { opacity: 1; }
+  100% { opacity: 0; }
+}
