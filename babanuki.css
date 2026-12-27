@@ -141,6 +141,20 @@ button.tr { cursor: pointer; touch-action: manipulation; }
 button.tr:disabled { cursor: default; }
 .tr.aim { transform: translateY(-9px); box-shadow: 0 0 0 3px var(--gold), 0 9px 10px -4px rgba(0, 0, 0, .45); }
 
+/* 選んだカードが画面中央へ飛んでくる演出 */
+.draw-flight {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: center;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, .38);
+  transition: transform .56s cubic-bezier(.2, .75, .25, 1), opacity .56s ease;
+}
+.draw-flight.go {
+  transform: translate(var(--flight-x), var(--flight-y)) scale(1.3) rotateY(180deg);
+}
+
 /* 引いたカードの表示 */
 .reveal {
   position: fixed;

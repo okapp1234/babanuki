@@ -747,8 +747,43 @@
     if (!state || sent || !Number.isInteger(state.aim)) return;
     sent = true;
     const i = state.aim;
+    const card = $('target').children[i];
+
+    // 選んだカードを手札から中央へ飛ばしてから、結果をサーバーへ反映する
+    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      renderGame();
+      request({ t: 'draw', i });
+      return;
+    }
+
+    const rect = card.getBoundingClientRect();
+    const flight = card.cloneNode(true);
+    flight.classList.remove('aim');
+    flight.classList.add('draw-flight');
+    flight.disabled = true;
+    flight.setAttribute('aria-hidden', 'true');
+    Object.assign(flight.style, {
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`
+    });
+    document.body.appendChild(flight);
+    card.style.visibility = 'hidden';
     renderGame();
-    request({ t: 'draw', i });
+
+    const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+    const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
+    flight.style.setProperty('--flight-x', `${dx}px`);
+    flight.style.setProperty('--flight-y', `${dy}px`);
+    // transitionを確実に開始させる
+    void flight.offsetWidth;
+    flight.classList.add('go');
+
+    setTimeout(() => {
+      flight.remove();
+      request({ t: 'draw', i });
+    }, 560);
   }
 
   function celebrate() {
