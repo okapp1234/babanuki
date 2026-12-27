@@ -671,12 +671,16 @@
 
     let message;
     if (end) message = !me ? 'ゲームが終わりました' : me.rank === s.players.length ? 'ババが残って負け…' : `${me.rank}位であがり！`;
-    else if (myTurn) message = `あなたの番です。${target.name}さんのカードを選んでください`;
+    else if (myTurn) message = `あなたの番！ ${target.name}さんの手札から1枚選んで「このカードを引く」を押してください`;
     else if (aimed) message = `${now.name}さんが、あなたのカードを選んでいます`;
     else if (!me) message = '観戦中です。次のゲームから参加できます';
     else if (me.rank) message = `${me.rank}位であがり！ 決着を待っています`;
-    else message = `${now.name}さんの番です`;
+    else message = `いま引く人：${now.name}さん ／ 引かれる人：${target.name}さん`;
     $('game-msg').textContent = message;
+    $('game-msg').classList.toggle('my-turn', myTurn);
+    $('game-msg').classList.toggle('waiting-turn', !end && !myTurn && !aimed && !!now && (!me || !me.rank));
+    $('game-msg').classList.toggle('target-turn', aimed);
+    $('game-msg').classList.toggle('finished-turn', end || !!(me && me.rank));
 
     $('seats').replaceChildren(...s.players.map((p) => {
       const cls = [p.now && 'now', p.target && 'target', !p.count && 'done'].filter(Boolean).join(' ');
@@ -747,54 +751,9 @@
     if (!state || sent || !Number.isInteger(state.aim)) return;
     sent = true;
     const i = state.aim;
-    const card = $('target').children[i];
-
-    // 選んだカードを大きく中央へ飛ばし、回転させてから結果を反映する
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      renderGame();
-      request({ t: 'draw', i });
-      return;
-    }
-
-    const rect = card.getBoundingClientRect();
-    const flight = card.cloneNode(true);
-    flight.classList.remove('aim');
-    flight.classList.add('draw-flight');
-    flight.disabled = true;
-    flight.setAttribute('aria-hidden', 'true');
-    Object.assign(flight.style, {
-      position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`,
-      width: `${rect.width}px`, height: `${rect.height}px`, zIndex: '10001',
-      margin: '0', pointerEvents: 'none', transformOrigin: 'center center'
-    });
-
-    const flash = document.createElement('div');
-    flash.className = 'draw-flash';
-    flash.setAttribute('aria-hidden', 'true');
-    document.body.append(flash, flight);
-    card.style.visibility = 'hidden';
+    // 選択したカードをそのまま引く。派手なフライト演出は行わない。
     renderGame();
-
-    const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
-    const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
-    const finish = () => {
-      flight.remove();
-      flash.remove();
-      request({ t: 'draw', i });
-    };
-
-    if (typeof flight.animate === 'function') {
-      const animation = flight.animate([
-        { transform: 'translate3d(0,0,0) scale(1) rotateY(0deg)', filter: 'brightness(1)', boxShadow: '0 2px 5px #0003' },
-        { transform: `translate3d(${dx * 0.55}px,${dy * 0.55 - 24}px,0) scale(1.55) rotateY(360deg)`, filter: 'brightness(1.35)', boxShadow: '0 0 28px 8px #f5c84b' },
-        { transform: `translate3d(${dx}px,${dy}px,0) scale(1.9) rotateY(720deg)`, filter: 'brightness(1.2)', boxShadow: '0 0 38px 12px #f5c84b' }
-      ], { duration: 820, easing: 'cubic-bezier(.18,.78,.22,1)', fill: 'forwards' });
-      animation.onfinish = finish;
-      animation.oncancel = finish;
-    } else {
-      setTimeout(finish, 820);
-    }
-    if (navigator.vibrate) navigator.vibrate([35, 25, 55]);
+    request({ t: 'draw', i });
   }
 
   function celebrate() {
